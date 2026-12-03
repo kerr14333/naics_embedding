@@ -10,7 +10,9 @@ Size class:
   * Without `id_col`: each row is sized by its own employment that month, so an
     establishment can change class from month to month.
 
-Run: uv run python src/qcew_sector_size.py INPUT.parquet OUT.parquet [--id-col estab_id]
+Requires: Python 3.9+ and polars 1.0+ (pip install polars). No other dependencies.
+
+Run: python qcew_sector_size.py INPUT.parquet OUT.parquet [--id-col estab_id]
 """
 
 from __future__ import annotations
