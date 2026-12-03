@@ -1,6 +1,6 @@
 """Aggregate monthly QCEW microdata to 2-digit NAICS sector x size class (CES-equivalent scope).
 
-Input: one row per establishment per month with year, month, NAICS (5-digit), employment,
+Input: one row per establishment per month with year, month, NAICS (6-digit), employment,
 own_code, plus an establishment ID if you have one.
 
 Size class:
@@ -105,6 +105,10 @@ def main() -> None:
     a = ap.parse_args()
 
     lf = pl.scan_parquet(a.input) if a.input.endswith(".parquet") else pl.scan_csv(a.input)
+    bad = (lf.select(pl.col("NAICS").cast(pl.String).str.strip_chars().alias("n"))
+             .filter(pl.col("n").str.len_chars() != 6).select(pl.len()).collect().item())
+    if bad:
+        print(f"warning: {bad:,} records have a NAICS code that is not 6 digits")
     out = sector_size_aggregate(lf, id_col=a.id_col, extra_by=a.by).collect()
     out.write_parquet(a.output) if a.output.endswith(".parquet") else out.write_csv(a.output)
     print(out)
